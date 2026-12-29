@@ -9,6 +9,7 @@ import { VitePluginRadar } from 'vite-plugin-radar'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  base: './',
   plugins: [
     VueRouter({ dts: false }),
     Vue({
