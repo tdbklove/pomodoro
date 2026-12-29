@@ -1,0 +1,1 @@
+import{Bt as e,ct as t,mt as n}from"./index-BncPnzwi.js";var r=[{id:1,name:`鬧鐘`,file:`/assets/alarm-BgEXsNyQ.mp3`},{id:2,name:`Yay`,file:`/assets/yay-BvpvSbeL.mp3`}],i=t(`settings`,()=>{let t=e(1);return{selectedAlarmId:t,selectedAlarm:n(()=>r.find(e=>e.id===t.value))}},{persist:{key:`pomodoro-settings`}});export{r as n,i as t};
