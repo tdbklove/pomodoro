@@ -18,7 +18,7 @@ if (import.meta.hot) {
 }
 
 router.afterEach((to) => {
-  document.title = '番茄鐘 | ' + to.meta.tit
+  document.title = '番茄鐘 | ' + to.meta.title
 })
 
 export default router

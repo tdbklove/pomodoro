@@ -15,6 +15,8 @@ import App from './App.vue'
 
 // Styles
 import 'unfonts.css'
+import '@fontsource-variable/chiron-goround-tc/wght.css'
+import '@/styles/main.css'
 
 const app = createApp(App)
 

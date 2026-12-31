@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 export const useTimeStore = defineStore('time', () => {
   const TIME = Number(import.meta.env.VITE_TIME)
@@ -7,6 +7,12 @@ export const useTimeStore = defineStore('time', () => {
 
   const timeLeft = ref(TIME)
   const isBreakTime = ref(false)
+
+  // 目前進度，0 ~ 1
+  const progress = computed(() => {
+    const total = isBreakTime.value ? TIME_BREAK : TIME
+    return Math.min(1, Math.max(0, 1 - timeLeft.value / total))
+  })
 
   // 用傳入的結束時間重新計算剩餘秒數
   const updateTimeLeft = (endTime) => {
@@ -27,6 +33,7 @@ export const useTimeStore = defineStore('time', () => {
   return {
     timeLeft,
     isBreakTime,
+    progress,
     updateTimeLeft,
     resetTimeLeft,
     toggleBreak,

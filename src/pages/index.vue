@@ -1,57 +1,72 @@
 <template>
-  <v-container>
-    <v-row>
-      <v-col cols="12" class="d-flex justify-center">
+  <v-container class="stage" :class="{ resting: time.isBreakTime }">
+    <!-- 休息時從番茄後面擴散開來的綠色 -->
+    <div class="flood"></div>
+
+    <tomato-timer
+      ref="tomato"
+      class="stage-tomato"
+      :counting="status === STATUS.COUNTING"
+      :disabled="!canStart"
+      :is-break="time.isBreakTime"
+      :label="toggleText"
+      :paused="status === STATUS.PAUSE"
+      :progress="time.progress"
+      @toggle="onToggleClick"
+    />
+
+    <div class="info">
+      <h1>{{ headline }}</h1>
+
+      <div class="digits" role="timer" :aria-label="timeLeftText">
         <digit-number
           v-for="(text, idx) in timeLeftText"
           :key="idx"
-          color="DarkBlue"
+          color="var(--accent)"
           :data="text"
         ></digit-number>
-      </v-col>
-      <v-col cols="12" class="text-center">
-        <h1>{{ list.currentItem || '沒有事項' }}</h1>
-      </v-col>
+      </div>
 
-      <v-col cols="12" class="text-center">
-        <!-- 
-        開始按鈕停用條件
-         1. 倒數中
-         2. 沒有目前事項也沒有未完成事項
-        -->
+      <div class="actions">
+        <v-btn v-if="!canStart" color="primary" rounded="pill" size="x-large" to="/list">
+          新增事項
+        </v-btn>
         <v-btn
-          icon="mdi-play"
-          :disabled="
-            status === STATUS.COUNTING || (list.currentItem.length === 0 && list.items.length === 0)
-          "
-          @click="onStartClick"
-        ></v-btn>
+          v-else
+          :color="accentColor"
+          :prepend-icon="status === STATUS.COUNTING ? 'mdi-pause' : 'mdi-play'"
+          rounded="pill"
+          size="x-large"
+          @click="onToggleClick"
+        >
+          {{ toggleText }}
+        </v-btn>
         <!--
-          暫停按鈕停用條件
-          1. 不是倒數中，因為只有倒數中才能暫停
+          跳過按鈕顯示條件
+          1. 目前有事項，因為有事項才能跳過
         -->
         <v-btn
-          icon="mdi-pause"
-          :disabled="status !== STATUS.COUNTING"
-          @click="onPauseClick"
-        ></v-btn>
-        <!--
-          跳過按鈕停用條件
-          1. 目前沒有事項，因為有事項才能跳過
-        -->
-        <v-btn
-          icon="mdi-skip-next"
-          :disabled="list.currentItem.length === 0"
+          v-if="list.currentItem.length > 0"
+          prepend-icon="mdi-skip-next"
+          rounded="pill"
+          size="x-large"
+          variant="text"
           @click="finish"
-        ></v-btn>
-      </v-col>
-    </v-row>
+        >
+          {{ time.isBreakTime ? '結束休息' : '完成這項' }}
+        </v-btn>
+      </div>
+
+      <finished-plate :items="list.finishedItems" />
+    </div>
   </v-container>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import DigitNumber from '@/components/DigitNumber.vue'
+import FinishedPlate from '@/components/FinishedPlate.vue'
+import TomatoTimer from '@/components/TomatoTimer.vue'
 import { useListStore } from '@/stores/list'
 import { useSettingsStore } from '@/stores/settings'
 import { useTimeStore } from '@/stores/time'
@@ -82,14 +97,38 @@ const timeLeftText = computed(() => {
   return m + ':' + s
 })
 
+const tomato = useTemplateRef('tomato')
+
+// 有目前事項或未完成事項才能開始
+const canStart = computed(() => list.currentItem.length > 0 || list.items.length > 0)
+
+const accentColor = computed(() => (time.isBreakTime ? 'secondary' : 'primary'))
+
+const toggleText = computed(() => {
+  if (!canStart.value) return '沒有事項，無法開始'
+  if (status.value === STATUS.COUNTING) return '暫停'
+  if (time.progress > 0) return '繼續'
+  return time.isBreakTime ? '開始休息' : '開始專注'
+})
+
+const headline = computed(() => {
+  if (list.currentItem) return list.currentItem
+  if (list.items.length > 0) return time.isBreakTime ? '休息一下' : list.items[0].text
+  return '加一件事，開始切番茄'
+})
+
 const { show } = useWebNotification({
   title: '事項完成',
   icon: new URL('@/assets/icon.png', import.meta.url).href
 })
 
-// 點開始按鈕時
-const onStartClick = () => {
-  startTimer()
+// 點番茄或開始／暫停按鈕時
+const onToggleClick = () => {
+  if (status.value === STATUS.COUNTING) {
+    pauseTimer()
+  } else {
+    startTimer()
+  }
 }
 
 // 開始倒數
@@ -134,6 +173,7 @@ const finish = () => {
 
   // 休息不用放入已完成
   if (!time.isBreakTime) {
+    tomato.value?.burst()
     list.finishCurrentItem()
   }
   list.clearCurrentItem()
@@ -152,7 +192,7 @@ const finish = () => {
   }
 }
 
-const onPauseClick = () => {
+const pauseTimer = () => {
   clearInterval(timer)
   status.value = STATUS.PAUSE
 }
@@ -161,4 +201,115 @@ const onPauseClick = () => {
 <route lang="yaml">
 meta:
   title: 首頁
-</route
+</route>
+
+<style scoped>
+.stage {
+  --tomato-size: min(27vw, 46svh, 380px);
+  --accent: rgb(var(--v-theme-primary));
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 360px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(100px, 12vw, 160px);
+  /* 取消容器的寬度限制，右側欄寬才會固定，不會被內容撐開 */
+  max-width: none;
+  min-height: 100%;
+  padding-block: 48px;
+}
+
+.stage.resting {
+  --accent: rgb(var(--v-theme-secondary));
+  color: rgb(var(--v-theme-on-rest));
+}
+
+.stage-tomato,
+.info {
+  position: relative;
+  z-index: 1;
+}
+
+.flood {
+  position: fixed;
+  left: 30%;
+  top: 50%;
+  width: 250vmax;
+  aspect-ratio: 1;
+  margin: -125vmax;
+  border-radius: 50%;
+  background: rgb(var(--v-theme-rest));
+  transform: scale(0);
+  transition: transform 1.1s cubic-bezier(0.6, 0, 0.3, 1);
+  pointer-events: none;
+}
+
+.resting .flood {
+  transform: scale(1);
+}
+
+.info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.digits {
+  display: flex;
+  gap: 5%;
+  max-width: 380px;
+  padding: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .stage {
+    --tomato-size: min(47.5vw, 25svh);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: calc(var(--tomato-size) * 0.38 + 14px);
+    padding-block: calc(var(--tomato-size) * 0.25 + 16px) 20px;
+  }
+
+  .flood {
+    left: 50%;
+    top: 35%;
+  }
+
+  .info {
+    justify-items: center;
+    gap: 16px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .digits {
+    width: min(60vw, 26svh, 260px);
+  }
+
+  .actions {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood {
+    transition: none;
+  }
+}
+</style>

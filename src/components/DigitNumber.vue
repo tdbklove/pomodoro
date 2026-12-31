@@ -2,7 +2,8 @@
   <svg
     data-name="圖層_1"
     version="1.1"
-    viewBox="0 0 388.21 680.66"
+    :viewBox="data === ':' ? '134 0 120 680.66' : '0 0 388.21 680.66'"
+    :class="{ colon: data === ':' }"
     xmlns="http://www.w3.org/2000/svg"
   >
     <rect :class="{ active: '02356789'.includes(data) }" x="32.1" y="0" width="324.01" height="37.21" rx="18.6" ry="18.6" />
@@ -26,17 +27,43 @@ defineProps({
 
 <style scoped>
 svg {
-  width: 100px;
-  height: 150px;
-  filter: drop-shadow(0px 0px 5px RoyalBlue);
+  flex: 4 1 0;
+  min-width: 0;
+  overflow: visible;
 }
 
-rect,
+.colon {
+  flex-grow: 1.3;
+}
+
+/*
+  用同色外框把筆畫加粗，沒亮的筆畫留下淡淡的痕跡
+  亮和沒亮用同一個顏色、只改透明度，熄滅時才不會閃出別的顏色
+*/
+rect {
+  fill: v-bind(color);
+  stroke: v-bind(color);
+  stroke-width: 26;
+  opacity: 0.1;
+  transition: opacity 0.2s;
+}
+
+.colon rect {
+  display: none;
+}
+
 circle {
   fill: transparent;
+  stroke: transparent;
+  stroke-width: 34;
 }
 
-.active {
+rect.active {
+  opacity: 1;
+}
+
+circle.active {
   fill: v-bind(color);
+  stroke: v-bind(color);
 }
 </style>

@@ -1,0 +1,62 @@
+/* 全站共用樣式 */
+:root {
+  --font-round: 'Chiron GoRound TC Variable', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+body,
+.v-application,
+.v-application :is(h1, h2, button, input, label, table, .v-btn, .v-toolbar-title) {
+  font-family: var(--font-round);
+}
+
+/* 工作與休息切換時，背景一起慢慢變色 */
+.v-application,
+.v-app-bar,
+.v-footer {
+  transition:
+    background-color 0.9s ease,
+    color 0.9s ease;
+}
+
+.v-footer small {
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.v-footer a {
+  color: inherit;
+}
+
+/* 事項頁和設定頁共用的版面 */
+.v-container.page {
+  max-width: 1040px;
+  padding: 36px 24px 56px;
+}
+
+.page h1 {
+  margin: 0 0 24px;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* 小木板，底部的深色是厚度，和首頁的砧板一樣 */
+.plank {
+  border-radius: 22px;
+  background: rgb(var(--v-theme-plank));
+  box-shadow: 0 7px 0 rgb(var(--v-theme-plank-edge));
+  color: rgb(var(--v-theme-on-plank));
+}
+
+.plank.finished {
+  background: rgba(var(--v-theme-bar), 0.75);
+  box-shadow: 0 5px 0 rgba(var(--v-theme-plank-edge), 0.35);
+  color: rgb(var(--v-theme-on-bar));
+}
+
+/* 切換深淺色的瞬間直接換色 */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}

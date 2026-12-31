@@ -47,6 +47,18 @@ export default defineConfig({
         // 要快取哪些檔案
         // 設定成所有資料夾的所有檔案
         globPatterns: ['**/*'],
+        // 中文字型分成一百多個檔案，不預先快取，改成用到時才快取
+        globIgnores: ['**/chiron-goround-tc-*'],
+        runtimeCaching: [
+          {
+            urlPattern: /chiron-goround-tc-.*\.woff2$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fonts',
+              expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+        ],
         // 是否要忽略網址參數，這兩個路徑網址參數不同，會被當成是不同檔案
         // a.jpg?fbclid=123
         // a.jpg?fbclid=456
@@ -70,8 +82,8 @@ export default defineConfig({
             type: 'image/png',
           },
         ],
-        theme_color: '#F44336',
-        background_color: '#F44336',
+        theme_color: '#ffd7b1',
+        background_color: '#ffd7b1',
         // 顯示模式
         // https://web.dev/articles/add-manifest?hl=zh-tw#display
         display: 'standalone',
