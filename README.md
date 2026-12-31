@@ -73,7 +73,7 @@ npm run dev
 
 | 檔案 | `VITE_TIME`（專注） | `VITE_TIME_BREAK`（休息） |
 | --- | --- | --- |
-| `.env.development` | 10 | 10 |
+| `.env.development` | 5 | 3 |
 | `.env.production` | 1500 | 300 |
 
 ### 新增鈴聲
