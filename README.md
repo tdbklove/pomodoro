@@ -67,15 +67,6 @@ npm run dev
 | `npm run build` | 建置正式版到 `dist` |
 | `npm run preview` | 預覽建置結果 |
 
-### 調整時間
-
-單位是秒，修改後要重新啟動開發伺服器或重新建置。
-
-| 檔案 | `VITE_TIME`（專注） | `VITE_TIME_BREAK`（休息） |
-| --- | --- | --- |
-| `.env.development` | 5 | 3 |
-| `.env.production` | 1500 | 300 |
-
 ### 新增鈴聲
 
 把音檔放進 `src/assets`，在 `src/constants/alarms.js` 匯入後加一行：
